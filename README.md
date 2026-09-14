@@ -1,94 +1,51 @@
-# Devvit Mod Tool Template
+# Bot Mod Report
 
-A template for building Reddit moderation tools using Devvit web. This template provides a complete foundation for creating custom moderation tools with bulk comment management capabilities.
+Aplicativo Devvit que consulta feeds RSS de podcasts de tecnologia e publica um
+relatório semanal no subreddit configurado.
 
-## Features
+## Funcionamento
 
-This template includes a working mod tool called **"Mop"** that demonstrates:
+O Devvit executa a tarefa `weekly_podcast_report` definida no `devvit.json`. A expressão
+cron atual, `0 0 * * 3`, agenda a publicação para toda quarta-feira à meia-noite
+(confirme o fuso horário aplicado pela plataforma antes do lançamento).
 
-- **Bulk Comment Management**: Remove or lock multiple comments at once
-- **Thread-level Actions**: "Mop comments" - Remove/lock a comment and all its replies
-- **Post-level Actions**: "Mop post comments" - Remove/lock all comments on a post
-- **Flexible Options**:
-  - Remove comments, lock comments, or both
-  - Skip distinguished comments (moderator/admin posts)
-- **Permission Checks**: Only moderators with proper permissions can use the tool
-- **User-friendly Forms**: Interactive forms with clear options and validation
+Quando a tarefa roda, o endpoint interno
+`/internal/scheduler/weekly-podcast-report` consulta os feeds RSS, seleciona os
+episódios publicados nos últimos 30 dias e chama `reddit.submitPost()` para criar
+um post de texto no subreddit configurado.
 
-## Tech Stack
+Não há menus nem formulários de moderação: o aplicativo é exclusivamente um
+agendador de posts.
 
-- [Devvit](https://developers.reddit.com/): Reddit's platform for building and deploying apps
-- [Vite](https://vite.dev/): Fast build tool for the web components
-- [Hono](https://hono.dev/): Lightweight web framework for backend logic
-- [TypeScript](https://www.typescriptlang.org/): Type-safe development
+## Configuração
 
-## Getting Started
+| Variável | Padrão | Uso |
+| --- | --- | --- |
+| `TARGET_SUBREDDIT` | `bot_mod_report_dev` | Subreddit de destino, sem `r/`. |
+| `POST_FLAIR_ID` | — | ID da flair de post, se o subreddit a exigir. |
+| `POST_FLAIR_TEXT` | — | Texto da flair de post, se necessário. |
 
-1. **Clone this template** or use it as a starting point for your mod tool
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-3. **Configure your app** in `devvit.json`:
-   - Update the app name
-   - Set your development subreddit
-4. **Start developing**:
-   ```bash
-   npm run dev
-   ```
-5. **Test your changes** in your development subreddit
+Para alterar dia ou horário, edite `scheduler.tasks.weekly_podcast_report.cron` em
+`devvit.json`.
 
-## Project Structure
+## Desenvolvimento
 
-```
-src/
-├── index.ts          # Main server setup with Hono routes
-├── core/
-│   └── nuke.ts       # Core moderation logic for bulk operations
-└── routes/
-    ├── api.ts        # Public API endpoints
-    ├── forms.ts      # Form submission handlers
-    ├── menu.ts       # Context menu item handlers
-    └── triggers.ts   # App lifecycle triggers
+```bash
+npm install
+npm run dev
 ```
 
-## Customizing Your Mod Tool
+Use `GET /api/test/weekly-podcast-report` para consultar os feeds e publicar
+imediatamente o relatório no ambiente de desenvolvimento. O app precisa da
+permissão HTTP para os domínios dos feeds, já declarados no `devvit.json`.
 
-This template is designed to be easily customizable:
+## Verificações e deploy
 
-1. **Modify existing actions**: Edit the nuke functionality in `src/core/nuke.ts`
-2. **Add new menu items**: Update `devvit.json` and add handlers in `src/routes/menu.ts`
-3. **Create new forms**: Add form definitions and handlers in `src/routes/forms.ts`
-4. **Add API endpoints**: Extend `src/routes/api.ts` for external integrations
+```bash
+npm run type-check
+npm run lint
+npm run deploy
+```
 
-## Commands
-
-- `npm run dev`: Starts development mode with live reload on your test subreddit
-- `npm run build`: Builds your mod tool for production
-- `npm run deploy`: Uploads a new version of your app to Reddit
-- `npm run launch`: Publishes your app for review and public use
-- `npm run login`: Authenticates your CLI with Reddit
-- `npm run type-check`: Runs TypeScript type checking, linting, and formatting
-
-## How It Works
-
-The template demonstrates Reddit mod tool development through the "Mop" feature:
-
-1. **Context Menu Integration**: Click on the Mod Shield icon in a comment to see custom mod actions
-2. **Permission Validation**: Automatically checks if the user has moderation permissions
-3. **Interactive Forms**: Presents options through Reddit's native form system
-4. **Reddit API**: Processes multiple comments using Reddit's API
-
-## Development Notes
-
-- **Permissions**: The app requires `reddit: true` permission to access Reddit's API
-- **User Types**: Menu items are restricted to `moderator` user type
-
-## Deployment
-
-1. Test thoroughly in your development subreddit
-2. Run `npm run deploy` to upload your app
-3. Use `npm run launch` to submit for Reddit's app review process
-4. Once approved, users can install your mod tool from Reddit's app directory
-
-This template provides everything you need to build powerful, user-friendly moderation tools for Reddit communities.
+O app precisa da permissão `reddit` e a conta do aplicativo precisa poder criar
+posts no subreddit de destino.
