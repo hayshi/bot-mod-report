@@ -1,5 +1,4 @@
-export const TARGET_SUBREDDIT =
-  process.env.TARGET_SUBREDDIT ?? 'bot_mod_report_dev';
+import { TARGET_SUBREDDIT } from '../app/config';
 
 export const POST_FLAIR_ID = process.env.POST_FLAIR_ID;
 export const POST_FLAIR_TEXT = process.env.POST_FLAIR_TEXT;
